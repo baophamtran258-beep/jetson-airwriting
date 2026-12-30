@@ -4,3 +4,6 @@ team_faces/*
 !team_faces/.gitkeep
 *.log
 .venv/
+test*.py
+*_test.py
+tests/

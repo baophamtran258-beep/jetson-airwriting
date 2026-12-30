@@ -2,9 +2,11 @@
 # Jetson Nano (t210ref, 4GB RAM) - Pinned Dependencies
 # Target: JetPack 4.6.1 / L4T R32.7.1 / Ubuntu 18.04 / CUDA 10.2 / Python 3.6
 # ==============================================================================
-# Note: torch-1.10.0 (cp36m), torchvision v0.11.1, onnxruntime_gpu-1.10.0 (cp36m),
-# mediapipe-0.8.5 (cp36m wheel --no-deps), and insightface==0.7.3 (--no-deps)
-# are installed via NVIDIA / PINTO0309 wheels in setup_jetson.sh.
+# Historical candidate versions, NOT a tested lockfile. Do not install blindly
+# with pip -r: unpinned dependencies may change NumPy, protobuf or OpenCV.
+# Jetson-specific torch, ONNX Runtime and MediaPipe wheels must be verified
+# separately. setup_jetson.sh is a read-only preflight, not an installer.
+# See HUONG_DAN_UBUNTU_ARCHICONDA_JETSON.md.
 
 numpy==1.19.4
 protobuf==3.19.6
@@ -24,3 +26,4 @@ easydict==1.9
 tqdm
 Pillow
 requests
+prettytable

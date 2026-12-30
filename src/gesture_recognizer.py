@@ -3,6 +3,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import os
+from src.session_safety import COMMAND_PACKETS
 
 class AirWritingCNN(nn.Module):
     """
@@ -115,17 +116,7 @@ class AirGestureRecognizer:
             'P': "P - Cham (A21D)"
         }
 
-        # Bang anh xa byte SPI Master:
-        # Ký tự M: 0x6E, 0x2B (mã 6E2B)
-        # Ký tự N: 0x99, 0x53 (mã 9953)
-        # Ký tự 0: 0x3D, 0x12 (mã 3D12)
-        # Ký tự P: 0xA2, 0x1D (mã A21D)
-        self.opcode_map = {
-            'M': (0x6E, 0x2B),
-            'N': (0x99, 0x53),
-            '0': (0x3D, 0x12),
-            'P': (0xA2, 0x1D)
-        }
+        self.opcode_map = {k: v[1:3] for k, v in COMMAND_PACKETS.items()}
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.num_classes = 5
@@ -191,7 +182,7 @@ class AirGestureRecognizer:
                 return None, conf, "INVALID / UNKNOWN (NOISE DETECTED)", "DETECTED_AS_NOISE"
 
             # Kiem tra nguong tin cay toi thieu 0.85 (85%)
-            if conf < self.confidence_threshold:
+            if not self.confidence_threshold <= conf <= 1.0:
                 return None, conf, f"LOW CONFIDENCE ({conf*100:.1f}% < {self.confidence_threshold*100:.0f}%)", "LOW_CONFIDENCE"
 
             if pred_class in ['M', 'N', '0', 'P']:

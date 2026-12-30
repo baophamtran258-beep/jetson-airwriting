@@ -29,10 +29,13 @@ class Detection:
     def __init__(self):
         caffemodel = "./resources/detection_model/Widerface-RetinaFace.caffemodel"
         deploy = "./resources/detection_model/deploy.prototxt"
-        self.detector = cv2.dnn.readNetFromCaffe(deploy, caffemodel)
+        self.detector = None
+        self.caffe_files = (deploy, caffemodel)
         self.detector_confidence = 0.6
 
     def get_bbox(self, img):
+        if self.detector is None:
+            self.detector = cv2.dnn.readNetFromCaffe(*self.caffe_files)
         height, width = img.shape[0], img.shape[1]
         aspect_ratio = width / height
         if img.shape[1] * img.shape[0] >= 192 * 192:
@@ -53,10 +56,14 @@ class Detection:
 class AntiSpoofPredict(Detection):
     def __init__(self, device_id):
         super(AntiSpoofPredict, self).__init__()
+        self.cache = {}
         self.device = torch.device("cuda:{}".format(device_id)
                                    if torch.cuda.is_available() else "cpu")
 
     def _load_model(self, model_path):
+        if model_path in self.cache:
+            self.model = self.cache[model_path]
+            return
         # define model
         model_name = os.path.basename(model_path)
         h_input, w_input, model_type, _ = parse_model_name(model_name)
@@ -76,7 +83,7 @@ class AntiSpoofPredict(Detection):
             self.model.load_state_dict(new_state_dict)
         else:
             self.model.load_state_dict(state_dict)
-        return None
+        self.cache[model_path] = self.model.eval()
 
     def predict(self, img, model_path):
         test_transform = trans.Compose([
@@ -88,16 +95,5 @@ class AntiSpoofPredict(Detection):
         self.model.eval()
         with torch.no_grad():
             result = self.model.forward(img)
-            result = F.softmax(result).cpu().numpy()
+            result = F.softmax(result, dim=1).cpu().numpy()
         return result
-
-
-
-
-
-
-
-
-
-
-

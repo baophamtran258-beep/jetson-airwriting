@@ -2,13 +2,13 @@
 
 Target: Jetson Nano 4 GB, JetPack 4.6.1 (L4T R32.7.1), Python 3.6.
 
-**Safety status:** SPI transmission and gesture control are disabled. MediaPipe Hands does not establish hand ownership. Face authentication is experimental and does not prove that no other person is present. Do not use this software to drive motors.
+**Simulation is the default.** The experimental pipeline checks one face, two anti-spoofing models and a single hand matched to a visible arm using MediaPipe Pose and Hands. Multiple detected faces or hands block commands. Occlusions and missed detections can still cause incorrect associations. `--spi-bench` enables real SPI transfers on `/dev/spidev0.0` for bench use only. Disconnect the motor driver first. Locking the session does not send a stop command.
 
 This snapshot was checked for Python 3.6 syntax and with local unit tests on another machine. It has not been validated on Jetson, camera, CUDA, RAM, FPS, or STM32. Dependency pins in requirements_jetson.txt are historical deployment targets, not a verified installation recipe; Jetson-specific wheels and InsightFace buffalo_s must be separately obtained and validated. Do not blindly run pip install on Jetson without verifying compatible wheels.
 
 ## Local setup
 
-Use a compatible Python 3.6 environment with MediaPipe, OpenCV, NumPy, PyTorch, ONNX Runtime, InsightFace, Pillow, and easydict. Import mediapipe before other native AI libraries. Place one consenting, clearly identifiable face per JPG/PNG image in `team_faces/`; face images are deliberately not included in Git. `FaceAnalysis` requires buffalo_s model files separately.
+See the [Jetson installation guide](HUONG_DAN_UBUNTU_ARCHICONDA_JETSON.md). Use a compatible Python 3.6 environment with MediaPipe, OpenCV, NumPy, PyTorch, ONNX Runtime, InsightFace, Pillow, and easydict. Import mediapipe before other native AI libraries. Place one consenting, clearly identifiable face per JPG/PNG image in `team_faces/`; face images are deliberately not included in Git. `FaceAnalysis` requires buffalo_s model files separately.
 
 Run from the repository root:
 

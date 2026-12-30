@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+team_faces/*
+!team_faces/.gitkeep
+*.log
+.venv/

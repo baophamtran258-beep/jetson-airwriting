@@ -23,4 +23,3 @@ For Jetson Nano power, use the proper 5.1 V barrel supply and J48 configuration 
 ## Contents
 
 The main pipeline, required model modules and existing weights are included. Test files, training data, face photos, STM32 firmware, and the older deploy-package copy are excluded. Model weights and third-party components may carry their own usage restrictions; verify their provenance before redistribution. Original project license is in LICENSE.
-
